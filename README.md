@@ -74,3 +74,9 @@ Use the URL printed by Vite. Set `VITE_API_URL` in `frontend/.env.local` to the 
 ## Notes
 
 The linked deployment is hosted on Vercel. Local configuration and end-to-end runtime behavior should be verified before deploying your own instance.
+
+## Account service availability
+
+The Node server starts before the initial MongoDB connection. `GET /health` checks the process. `GET /api/v1/ready` checks storage readiness. The API responds with 503 while disconnected and retries initial connection with a delay capped at 60 seconds. The browser list remains independent of the account database.
+
+Run `node --test recovery.test.js` from backend to check startup retries and the disconnected response. The tests use no production database or email service.
