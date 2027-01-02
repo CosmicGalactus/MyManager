@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import './planner.css'
 import { checkAuth } from '../services/authCheck'
 
 const storageKey = 'mymanager.guest.v1'
@@ -52,40 +53,73 @@ export default function Landing() {
     setRemember(event.target.checked)
   }
 
+  const [filter, setFilter] = useState('All')
+  const [query, setQuery] = useState('')
+  const [deleted, setDeleted] = useState(null)
   const complete = tasks.filter(t => t.done).length
+  const remaining = tasks.length - complete
+  const today = new Date()
+  const date = [today.getFullYear(), today.getMonth()+1, today.getDate()].map(v=>String(v).padStart(2,'0')).join('-')
+  const visible = tasks.filter(task =>
+    (filter === 'All' || (filter === 'Completed' ? task.done : !task.done)) &&
+    task.title.toLowerCase().includes(query.trim().toLowerCase()))
   function add(event) {
     event.preventDefault()
-    const field = event.currentTarget.elements.task
-    if (!field.value.trim()) return
-    setTasks([...tasks, { title: field.value.trim(), done: false }])
-    field.value = ''
+    const fields = event.currentTarget.elements
+    const title = fields.task.value.trim()
+    if (!title) return
+    setTasks([...tasks, { title, done:false, due:fields.due.value, category:fields.category.value }])
+    event.currentTarget.reset()
+    setFilter('All')
+    setQuery('')
   }
-  return <div className="bg-[#f5f7f3] min-h-screen text-[#162f29] px-6">
-    <nav className="max-w-6xl mx-auto flex justify-between py-7 border-b border-black/15">
-      <strong className="text-xl tracking-tight">✓ MyManager</strong>
-      <Link className="underline underline-offset-4" to="/auth?form=login">Log in</Link>
+  const percent = tasks.length ? Math.round(100*complete/tasks.length) : 0
+  const title = today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
+  return <div className="planner">
+    <nav><strong><span>✓</span> MyManager</strong>
+      <Link to="/auth?form=login">Log in</Link><Link className="solid" to="/auth?form=register">Create account</Link>
     </nav>
-    <main className="max-w-6xl mx-auto grid md:grid-cols-2 items-center gap-12 py-14 md:py-32">
-      <section><h1 className="text-5xl lg:text-7xl font-semibold tracking-tight">What’s next<br/>on your list?</h1>
-        <p className="text-lg max-w-sm my-6">Sort tasks by deadline, separate work from personal plans and keep completed items in reach.</p>
-        <Link className="inline-block bg-[#165946] text-white px-6 py-3 rounded-lg" to="/auth?form=register">Create an account →</Link>
-      </section>
-      <section className="min-w-0 bg-white rounded-2xl p-6 sm:p-10 shadow-xl shadow-black/5">
-        <div className="flex justify-between"><h2 className="font-bold text-xl">Today</h2><span aria-live="polite">{complete} of {tasks.length} done</span></div>
-        <progress aria-label="Tasks completed" className="w-full h-2 accent-emerald-700 mb-5" value={complete} max={Math.max(tasks.length,1)}/>
-        {tasks.map((task,i) => <label key={i} className="flex items-center gap-3 py-4 border-b border-gray-200 cursor-pointer">
-          <input type="checkbox" className="size-5 accent-emerald-700 shrink-0" checked={task.done} onChange={() => setTasks(tasks.map(t => t === task ? {...t,done:!t.done} : t))}/>
-          <span className={'break-all ' + (task.done ? 'line-through text-gray-500' : '')}>{task.title}</span></label>)}
-        <form onSubmit={add} className="flex gap-2 mt-5"><input required name="task" maxLength={100} aria-label="New task" placeholder="Try adding a task" className="min-w-0 flex-1 border rounded-lg p-2"/><button className="px-4 rounded-lg bg-emerald-100 cursor-pointer">Add</button></form>
-        <label className="mt-5 flex gap-2 items-center text-sm">
-          <input type="checkbox" checked={remember} onChange={toggleStorage}/>
-          Save on this browser
-        </label>
-        <p role="status" className="text-sm text-gray-600 mt-2">
-          {warning || (remember ? 'Anyone using this browser can see this list. It stays separate from your account.' : 'This list resets when you leave. Enable saving to keep it on this device.')}
-        </p>
-        {complete > 0 && <button className="underline mt-3 text-sm" onClick={() => setTasks(tasks.filter(task => !task.done))}>Clear completed</button>}
-      </section>
+    <main>
+      <header><div><small>{title}</small><h1>My day</h1>
+        <p>{remaining ? remaining+' open '+(remaining===1?'task':'tasks') : 'Your list is clear'} · Local workspace</p></div>
+        <svg viewBox="0 0 500 170" aria-hidden="true">
+          <circle cx="314" cy="83" r="64" fill="#ffca69"/>
+          <path d="M0 170Q72 64 172 89T334 90T500 34V170Z" fill="#8cae88"/>
+          <path d="M0 170Q122 95 224 124T500 68V170Z" fill="#397865"/>
+          <path d="M180 170Q293 117 392 132T500 95V170Z" fill="#155349"/>
+          <path d="M211 170Q328 135 236 116T304 91Q241 102 270 112T300 170" fill="#f9ecd0"/>
+          {[110,133,404,433,461].map((x,i)=><path key={x} transform={'translate('+x+' '+(i<2?114:119)+') scale('+(i%2?.8:1.2)+')'} d="M0 0V-56M-12 -10L0 -58L12 -10Z" fill="#143f36" stroke="#143f36" strokeWidth="3"/>)}
+        </svg>
+      </header>
+      <div className="desk">
+        <section><h2>Task list</h2>
+          <form onSubmit={add}>
+            <input required name="task" maxLength={100} aria-label="New task" placeholder="What needs doing?"/>
+            <select name="category" aria-label="Category"><option>Work</option><option>Personal</option><option>Urgent</option></select>
+            <input type="date" name="due" aria-label="Due date"/><button className="solid">Add</button>
+          </form>
+          <div className="tools">{['All','Open','Completed'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}
+          <input type="search" placeholder="Find task" aria-label="Find task" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+          {visible.map((task,i)=><div className="task" key={i}>
+            <label><input type="checkbox" checked={task.done} onChange={()=>setTasks(tasks.map(t=>t===task?{...t,done:!t.done}:t))}/>
+              <span>{task.title}</span></label>
+            {task.due && <time className={!task.done && task.due<date?'late':''}>{task.due}</time>}
+            <small>{task.category || 'Work'}</small>
+            <button aria-label={'Remove '+task.title} onClick={()=>{setDeleted(task);setTasks(tasks.filter(t=>t!==task))}}>×</button>
+          </div>)}
+          {!visible.length && <p>{tasks.length?'No matches in this view.':'Add a task to start your day.'}</p>}
+          <div className="actions">{complete>0 && <button onClick={()=>setTasks(tasks.filter(t=>!t.done))}>Clear completed</button>}
+            {deleted && <button onClick={()=>{setTasks([...tasks,deleted]);setDeleted(null);setQuery('');setFilter('All')}}>Undo removal</button>}</div>
+        </section>
+        <aside>
+          <h2>Progress</h2>
+          <div className="meter" style={{'--done':percent+'%'}}><b>{percent}%</b></div>
+          <strong aria-live="polite">{complete} of {tasks.length} done</strong>
+          <p>{tasks.filter(t=>t.due===date&&!t.done).length} due today · {tasks.filter(t=>t.due && t.due<date&&!t.done).length} overdue</p>
+          <label><input type="checkbox" checked={remember} onChange={toggleStorage}/> Save on this browser</label>
+          <p role="status">{warning || (remember?'Anyone using this browser can see this list. It stays separate from your account.':'This list resets when you leave. Enable saving to keep it here.')}</p>
+        </aside>
+      </div>
     </main>
   </div>
 }

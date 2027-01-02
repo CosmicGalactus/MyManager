@@ -1,0 +1,39 @@
+.planner{background:#f4f6f1;color:#163d35;min-height:100vh;padding:0 5% 48px;font:16px/1.5 system-ui}
+.planner :is(nav,main){max-width:1200px;margin:auto}
+.planner nav,.planner .task,.planner label,.planner .tools,.planner .actions{display:flex;align-items:center;gap:14px}
+.planner nav{padding:20px 0;font-weight:600}
+.planner nav strong{font-size:22px;letter-spacing:-.04em;margin-right:auto}
+.planner nav span{background:#cedea7;border-radius:10px;padding:3px 9px}
+.planner header{position:relative;overflow:hidden;border-radius:22px;background:#e0ebd9;padding:28px 36px}
+.planner header svg{position:absolute;bottom:0;right:0;width:56%}
+.planner header div{position:relative;z-index:1}
+.planner h1{font:500 clamp(46px,5vw,74px)/1.12 Georgia;letter-spacing:-.05em;margin:6px 0}
+.planner header small{font-weight:650;text-transform:uppercase;letter-spacing:.08em}
+.planner .desk{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:20px;margin-top:20px}
+.planner :is(section,aside){background:white;border-radius:18px;padding:26px;border:1px solid #dae2db}
+.planner h2{font-size:23px;letter-spacing:-.04em;font-weight:650}
+.planner form{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.planner :is(input:not([type=checkbox]),select){border:1px solid #c3d1c9;border-radius:9px;padding:10px;min-width:0;font-size:14px;background:white}
+.planner input[name=task]{flex:1 1 190px}
+.planner :is(button,.solid){cursor:pointer;font-size:14px;font-weight:600;padding:10px;border-radius:9px}
+.planner .solid{background:#155349;color:white;padding-inline:20px}
+.planner :is(button,a):hover{filter:brightness(.85);text-decoration:underline}
+.planner .tools{gap:3px;border-bottom:1px solid #e0e7e1;padding-bottom:13px;flex-wrap:wrap}
+.planner .tools button[aria-pressed=true]{background:#e0ebd9}
+.planner input[type=search]{margin-left:auto;width:140px}
+.planner .task{border-bottom:1px solid #e3e9e5;padding:13px 0;flex-wrap:wrap}
+.planner .task label{flex:1;min-width:125px;overflow-wrap:anywhere;cursor:pointer}
+.planner input[type=checkbox]{width:19px;height:19px;accent-color:#155349;flex-shrink:0}
+.planner :checked+span{text-decoration:line-through;color:#62746d}
+.planner .task small{background:#ecf0e6;border-radius:6px;padding:3px 9px}
+.planner time{font-size:13px}.planner .late{color:#a33022}
+.planner .task button{font-size:22px;line-height:1}
+.planner .actions button{text-decoration:underline}
+.planner aside{text-align:center}
+.planner aside :is(h2,label){text-align:left}
+.planner aside label{border-top:1px solid #dde5df;margin-top:22px;padding-top:20px;font-weight:600}
+.planner aside p{font-size:14px;color:#536860;margin-top:9px}
+.planner .meter{margin:15px auto;width:145px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#18725f var(--done),#e6ecdf 0)}
+.planner .meter b{display:grid;place-items:center;width:83%;aspect-ratio:1;border-radius:50%;background:white;font-size:32px}
+@media(max-width:900px){.planner .desk{grid-template-columns:1fr}.planner header svg{width:48%}}
+@media(max-width:610px){.planner{padding-inline:4%}.planner nav{font-size:14px;gap:9px;flex-wrap:wrap}.planner nav strong{font-size:17px}.planner .solid{padding:10px}.planner header{padding:22px 20px 89px}.planner header svg{width:84%}.planner :is(section,aside){padding:16px}.planner input[type=search]{width:100%;margin-top:8px}.planner form input[name=task]{flex-basis:100%}.planner form input[type=date]{flex:1;width:105px}.planner .task{gap:6px}.planner .task label:has(+time){flex-basis:100%}}
