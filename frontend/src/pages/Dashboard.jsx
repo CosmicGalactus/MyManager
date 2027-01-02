@@ -24,7 +24,7 @@ const Dashboard = () => {
 
       <Sidebar />
 
-      <div className="flex-1 p-8">
+      <div className="flex-1 min-w-0 px-4 pt-16 md:p-8">
         <header className="flex justify-between items-center mb-8">
           <h1 className="text-2xl font-semibold text-[#111827]">My Tasks</h1>
           <button

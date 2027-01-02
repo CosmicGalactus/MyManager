@@ -62,7 +62,7 @@ npm ci
 npm run dev
 ~~~
 
-Use the URL printed by Vite. Ensure frontend requests point to your local API configuration. For a frontend production build, run npm run build in frontend/.
+Use the URL printed by Vite. Set `VITE_API_URL` in `frontend/.env.local` to the backend base URL including `/api/v1`. The landing page practice list uses browser memory and resets on navigation. For a frontend production build, run npm run build in frontend/.
 
 ## Code entry points
 

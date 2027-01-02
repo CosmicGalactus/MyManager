@@ -48,7 +48,7 @@ const Tasklist = () => {
   if (error) {
     return (
       <div className="bg-white rounded-lg p-5 h-5/6 text-center text-red-600 border border-[#E5E7EB]">
-        Internal Server Error. Please try after some time!
+        Could not load tasks. <button onClick={fetchTasks} className="underline">Try again</button>
       </div>
     );
   }
@@ -80,7 +80,7 @@ const Tasklist = () => {
         </div>
       );
     }
-    if (categoryFilter !== 'all') {
+    if ((tab === 'all' || tab === 'completed') && categoryFilter !== 'all') {
       filteredData = filteredData.filter(task => task.category === categoryFilter);
     }
 
@@ -94,7 +94,7 @@ const Tasklist = () => {
 
     return (
       <div>
-        <div className="flex gap-4 mb-5 items-center">
+        <div className="flex flex-wrap gap-4 mb-5 items-center">
           <div>
             <label className="text-sm font-medium text-[#111827] mr-2">Sort by Due Date:</label>
             <Select
@@ -127,7 +127,8 @@ const Tasklist = () => {
 
         </div>
 
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+          {!filteredData.length && <p role="status">No matching tasks. <button className="underline" onClick={() => setCategoryFilter('all')}>Clear filter</button></p>}
           {filteredData.map(task => (
             <TaskCard key={task._id} task={task} />
           ))}
