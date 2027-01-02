@@ -62,7 +62,7 @@ npm ci
 npm run dev
 ~~~
 
-Use the URL printed by Vite. Set `VITE_API_URL` in `frontend/.env.local` to the backend base URL including `/api/v1`. The landing page practice list uses browser memory and resets on navigation. For a frontend production build, run npm run build in frontend/.
+Use the URL printed by Vite. Set `VITE_API_URL` in `frontend/.env.local` to the backend base URL including `/api/v1`. The landing page list resets on navigation unless you enable local saving. Saved items are visible to anyone using the same browser profile. Disable saving to remove the stored copy. For a frontend production build, run npm run build in frontend/.
 
 ## Code entry points
 

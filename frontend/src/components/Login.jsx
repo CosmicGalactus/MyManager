@@ -18,13 +18,17 @@ const Login = () => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.post(`${BASE_URL}/user/login`, { email, password },{withCredentials:true});
+            const res = await axios.post(`${BASE_URL}/user/login`, { email, password },{withCredentials:true, timeout:20000});
+            if (!res.data?.user) {
+                setError(res.data?.message || 'Please verify your email before signing in.')
+                return
+            }
             if(res.status === 200) {
-                toast.success('Login Successfull !')
+                toast.success('Signed in')
                 navigate('/dashboard');
             }
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed');
+            setError(!err.response ? 'The account service is unavailable. Try again or use the local list.' : err.response?.data?.message || 'Login failed');
         } finally {
             setLoading(false);
         }
@@ -33,7 +37,7 @@ const Login = () => {
     
 
     return (
-        <div className="flex-1 max-w-lg bg-white p-10 rounded-lg shadow-lg items-center justify-center h-[70vh] border border-[#E5E7EB]">
+        <div className="flex-1 max-w-lg bg-white p-10 rounded-lg shadow-lg items-center justify-center min-h-[70vh] border border-[#E5E7EB]">
             <div className="mb-8">
                 <h2 className="text-3xl font-bold text-[#111827] mb-2">Welcome back</h2>
                 <p className="text-[#6B7280] text-base">Login to access your TaskManager account</p>
@@ -75,7 +79,9 @@ const Login = () => {
                     </div>
                 </div>
 
-                {error && <p className="text-red-600 text-sm text-center font-medium">{error}</p>}
+                {error && <div role="alert" className="text-red-700 text-sm text-center font-medium">
+                    {error} <button type="button" className="underline" onClick={() => navigate('/')}>Return to local list</button>
+                </div>}
 
                 <button
                     type="submit"

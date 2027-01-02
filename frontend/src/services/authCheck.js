@@ -1,36 +1,19 @@
 import axios from "axios";
 import { BASE_URL } from "../constants";
 
+const options = { withCredentials: true, timeout: 12000 };
 
-const checkAuth = async (navigate) => {
+export async function checkAuth(navigate) {
   try {
-    const res = await axios.get(`${BASE_URL}/user/authcheck`,{withCredentials:true});
-    if (res.status === 200) {
-      navigate('/dashboard');
-    }
-    else {
-        navigate('/')
-    }
+    await axios.get(BASE_URL + "/user/authcheck", options);
   } catch (error) {
-   const status = await refreshAccessToken();
-    if (status !== 200) {
-      navigate('/');
-    } 
-    else {
-      window.location.reload()
+    if (error.response?.status !== 401) return navigate("/");
+    try {
+      await axios.get(BASE_URL + "/user/refreshToken", options);
+      await axios.get(BASE_URL + "/user/authcheck", options);
+    } catch {
+      return navigate("/");
     }
   }
-};
-
-
-const refreshAccessToken = async () => {
-  try {
-      const res = await axios.get(`${BASE_URL}/user/refreshToken`,{withCredentials:true})
-      return res.status
-  } catch (error) {
-      return error.status
-  }
+  navigate("/dashboard");
 }
-
-
-  export {checkAuth}

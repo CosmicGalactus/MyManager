@@ -20,14 +20,14 @@ const Register = () => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.post(`${BASE_URL}/user/register`, { name, email, password });
+            const res = await axios.post(`${BASE_URL}/user/register`, { name, email, password }, {timeout:20000});
             if (res.status === 200) {
                 setMessage("Account created! Please verify your email via the link sent on it and attempt login.");
                 toast.success('Account Creation Successfully !')
             }
 
         } catch (err) {
-            setError(err.response?.data?.message || 'Registration failed');
+            setError(!err.response ? 'The account service is unavailable. Try again or use the local list.' : err.response?.data?.message || 'Registration failed');
         } finally {
             setLoading(false);
         }
@@ -74,7 +74,9 @@ const Register = () => {
                     </label>
                 </div>
 
-                {error && <p className="text-red-600 text-sm text-center font-medium">{error}</p>}
+                {error && <div role="alert" className="text-red-700 text-sm text-center font-medium">
+                    {error} <button type="button" className="underline" onClick={() => navigate('/')}>Return to local list</button>
+                </div>}
 
                 <button type="submit" className="bg-[#2563EB] text-white font-semibold py-4 rounded-lg mt-2 hover:bg-[#1D4ED8] transition-colors disabled:opacity-50 cursor-pointer" disabled={loading}>
                     {loading ? 'Registering...' : 'Create Account'}
